@@ -1,0 +1,112 @@
+{
+  "hiringroom": [
+    {
+      "name": "Laboratorio Elea",
+      "sector": "Farmacia / Laboratorio",
+      "url": "https://elea.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Laboratorio Gador",
+      "sector": "Farmacia / Laboratorio",
+      "url": "https://gador.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Droguería Monroe Americana",
+      "sector": "Farmacia / Droguería",
+      "url": "https://monroeamericana.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Grupo SanCor Salud",
+      "sector": "Salud / Prepaga",
+      "url": "https://sancorsalud.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Avalian",
+      "sector": "Salud / Prepaga",
+      "url": "https://avalian.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Hospital Italiano La Plata",
+      "sector": "Salud / Hospitales",
+      "url": "https://italianolaplata.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Frávega",
+      "sector": "Retail / Electro",
+      "url": "https://fravega.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Naldo",
+      "sector": "Retail / Electro",
+      "url": "https://naldo.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "La Anónima",
+      "sector": "Supermercados / Retail",
+      "url": "https://laanonima.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Alsea (Starbucks / BK)",
+      "sector": "Gastronomía / Retail",
+      "url": "https://alsea.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Newsan",
+      "sector": "Industria / Electrónica",
+      "url": "https://newsan.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Loma Negra",
+      "sector": "Industria / Construcción",
+      "url": "https://lomanegra.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "La Caja Seguros",
+      "sector": "Seguros",
+      "url": "https://lacaja.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "BBVA Argentina",
+      "sector": "Banca / Finanzas",
+      "url": "https://bbva.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Nosis",
+      "sector": "Tecnología / Datos",
+      "url": "https://nosis.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "La Nación",
+      "sector": "Medios / Tecnología",
+      "url": "https://lanacion.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Grupo Megatlon",
+      "sector": "Servicios / Bienestar",
+      "url": "https://megatlon.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "SportClub",
+      "sector": "Servicios / Bienestar",
+      "url": "https://sportclub.hiringroom.com/jobs",
+      "enabled": true
+    }
+  ]
+}
