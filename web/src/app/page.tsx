@@ -34,6 +34,7 @@ const getBadgeClass = (source: string) => {
   if (s === "indeed") return "bg-blue-50 text-blue-700 border border-blue-200";
   if (s === "zonajobs") return "bg-rose-50 text-rose-700 border border-rose-200";
   if (s === "linkedin") return "bg-[#E8F3FF] text-[#0A66C2] border border-[#BBD9FA]";
+  if (s === "hiringroom") return "bg-teal-50 text-teal-700 border border-teal-200";
   return "bg-gray-100 text-gray-700 border border-gray-200";
 };
 
@@ -346,9 +347,9 @@ export default function Home() {
           </span>
         </div>
 
-        {/* SELECTOR DE FUENTE (Portales) */}
+        {/* SELECTOR DE FUENTE (Portales y Motores ATS) */}
         <div className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5 text-xs scrollbar-none">
-          {["all", "computrabajo", "bumeran", "indeed", "zonajobs", "linkedin"].map((src) => (
+          {["all", "hiringroom", "computrabajo", "bumeran", "indeed", "zonajobs", "linkedin"].map((src) => (
             <button
               key={src}
               onClick={() => setSelectedSource(src)}
@@ -358,7 +359,7 @@ export default function Home() {
                   : "bg-white/10 text-blue-100 hover:bg-white/20"
               }`}
             >
-              {src === "all" ? "Todas las fuentes" : src}
+              {src === "all" ? "Todas las fuentes" : src === "hiringroom" ? "Empresas (ATS)" : src}
             </button>
           ))}
         </div>

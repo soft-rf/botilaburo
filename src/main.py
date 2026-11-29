@@ -14,6 +14,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.models.job import JobOffer
+from src.scrapers.ats.hiringroom import HiringRoomScraper
 from src.scrapers.bumeran import BumeranScraper
 from src.scrapers.computrabajo import ComputrabajoScraper
 from src.scrapers.indeed import IndeedScraper
@@ -67,6 +68,43 @@ def load_config_urls(config_path: Path) -> List[dict]:
         return []
 
 
+def load_ats_companies(config_path: Path) -> List[dict]:
+    """Carga y retorna las empresas corporativas habilitadas desde config/companies.json.
+
+    Args:
+        config_path: Ruta al archivo companies.json.
+
+    Returns:
+        Lista de diccionarios con nombre, rubro, URL y motor ATS asociado.
+    """
+    if not config_path.exists():
+        logger.info("No se encontró configuración de ATS en %s. Se omiten empresas directas.", config_path)
+        return []
+
+    try:
+        with open(config_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        targets: List[dict] = []
+        for ats_engine, companies in data.items():
+            if not isinstance(companies, list):
+                continue
+            for item in companies:
+                if item.get("enabled", False):
+                    targets.append({
+                        "category": f"{item.get('name', 'Empresa')} ({item.get('sector', 'Corporativo')})",
+                        "company_name": item.get("name"),
+                        "url": item.get("url", ""),
+                        "type": "general",
+                        "portal": ats_engine,
+                        "is_ats": True,
+                    })
+        return targets
+    except Exception as e:
+        logger.error("Error al leer %s: %s", config_path, str(e))
+        return []
+
+
 def save_offers_to_csv(offers: List[JobOffer], output_path: Path) -> None:
     """Exporta las ofertas filtradas a un archivo CSV.
 
@@ -91,34 +129,50 @@ def save_offers_to_csv(offers: List[JobOffer], output_path: Path) -> None:
         logger.error("Error al guardar el CSV en %s: %s", output_path, str(e))
 
 
-def main(headless: bool = True) -> None:
+def main(headless: bool = True, ats_only: bool = False) -> None:
     """Función principal de ejecución.
     
     Args:
         headless: Si es True, ejecuta los navegadores en segundo plano sin ventana gráfica.
+        ats_only: Si es True, escanea únicamente motores ATS corporativos (config/companies.json).
     """
-    logger.info("=== Iniciando ciclo de búsqueda de ofertas laborales (Silencioso/Headless: %s) ===", headless)
+    logger.info(
+        "=== Iniciando ciclo de búsqueda de ofertas laborales (Headless: %s | Solo ATS: %s) ===",
+        headless,
+        ats_only,
+    )
 
     project_root = Path(__file__).resolve().parent.parent
     config_file = project_root / "config" / "urls.json"
+    companies_file = project_root / "config" / "companies.json"
     profile_file = project_root / "config" / "profile.json"
     output_csv = project_root / "data" / "ofertas_filtradas.csv"
     history_file = project_root / "data" / "history_24h.json"
 
-    search_targets = load_config_urls(config_file)
+    # Priorizar motores ATS corporativos primero y sumar portales generales si ats_only=False
+    ats_targets = load_ats_companies(companies_file)
+    portal_targets = [] if ats_only else load_config_urls(config_file)
+    search_targets = ats_targets + portal_targets
+
     if not search_targets:
-        logger.warning("No hay URLs configuradas o habilitadas para procesar.")
+        logger.warning("No hay URLs ni empresas ATS configuradas o habilitadas para procesar.")
         return
 
-    logger.info("Se procesarán %d búsquedas/categorías configuradas.", len(search_targets))
+    logger.info(
+        "Se procesarán %d objetivos (%d empresas ATS + %d búsquedas en portales).",
+        len(search_targets),
+        len(ats_targets),
+        len(portal_targets),
+    )
 
     # Inicializamos el deduplicador (caché de 14 días + huella digital), filtro de palabras clave y cliente de BD
     deduplicator = JobDeduplicator(history_file=history_file, max_age_hours=24 * 14)
     keyword_filter = KeywordFilter(config_path=profile_file)
     db = JobDatabase()
 
-    # Inicializamos los scrapers disponibles para cada portal
+    # Inicializamos los scrapers disponibles para motores ATS y portales generales
     scrapers: Dict[str, Any] = {
+        "hiringroom": HiringRoomScraper(headless=headless),
         "computrabajo": ComputrabajoScraper(headless=headless),
         "bumeran": BumeranScraper(headless=headless),
         "indeed": IndeedScraper(headless=headless),
@@ -151,7 +205,10 @@ def main(headless: bool = True) -> None:
                 is_general = target.get("type") == "general"
 
                 logger.info("--> Escaneando [%s]: '%s' (tipo: %s)", portal.upper(), category, "General" if is_general else "Específica")
-                extracted_offers = scraper.extract(url)
+                if target.get("is_ats"):
+                    extracted_offers = scraper.extract(url, company_name=target.get("company_name"))
+                else:
+                    extracted_offers = scraper.extract(url)
 
                 # 1. Filtro geográfico estricto (CABA, San Martín, Tres de Febrero, Zona Norte, Remoto)
                 valid_loc_offers = [o for o in extracted_offers if is_allowed_location(o.location)]
@@ -206,21 +263,23 @@ if __name__ == "__main__":
     import time
     is_loop = "--loop" in sys.argv or "-l" in sys.argv
     is_visible = "--visible" in sys.argv or "--headed" in sys.argv
+    ats_only = "--ats-only" in sys.argv
     run_headless = not is_visible
     interval_seconds = 10800  # 3 horas (180 minutos)
 
     if is_loop:
         logger.info(
-            "Modo continuo (--loop) activado: se ejecutará cada %d horas (Navegador en segundo plano: %s).",
+            "Modo continuo (--loop) activado: se ejecutará cada %d horas (Headless: %s | Solo ATS: %s).",
             interval_seconds // 3600,
-            run_headless
+            run_headless,
+            ats_only,
         )
         try:
             while True:
-                main(headless=run_headless)
+                main(headless=run_headless, ats_only=ats_only)
                 logger.info("--> Próxima búsqueda en %d horas. Presiona Ctrl+C para detener.", interval_seconds // 3600)
                 time.sleep(interval_seconds)
         except KeyboardInterrupt:
             logger.info("Ejecución continua detenida por el usuario.")
     else:
-        main(headless=run_headless)
+        main(headless=run_headless, ats_only=ats_only)
