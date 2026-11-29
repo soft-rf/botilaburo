@@ -34,8 +34,9 @@ yarn-error.log*
 # Logs
 *.log
 
-# Cuaderno privado de seguimiento (solo local, no público)
+# Cuaderno y documentación privada de seguimiento (solo local, no público)
 workflow.md
+docs_privados/
 
 # Archivos de sistema e IDEs
 .vscode/
