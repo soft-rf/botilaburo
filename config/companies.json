@@ -107,6 +107,30 @@
       "sector": "Servicios / Bienestar",
       "url": "https://sportclub.hiringroom.com/jobs",
       "enabled": true
+    },
+    {
+      "name": "Rapanui",
+      "sector": "Gastronomía / Retail",
+      "url": "https://rapanui.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Adecoagro",
+      "sector": "Agro / Industria",
+      "url": "https://adecoagro.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Galicia Seguros",
+      "sector": "Seguros",
+      "url": "https://galiciaseguros.hiringroom.com/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Banco Patagonia",
+      "sector": "Banca / Finanzas",
+      "url": "https://bancopatagonia.hiringroom.com/jobs",
+      "enabled": true
     }
   ],
   "greenhouse": [
@@ -182,6 +206,52 @@
       "name": "Kavak",
       "sector": "E-commerce / Automotriz",
       "url": "https://api.lever.co/v0/postings/kavak?mode=json",
+      "enabled": true
+    }
+  ],
+  "workday": [
+    {
+      "name": "Chevron",
+      "sector": "Energía / Industria",
+      "url": "https://chevron.wd5.myworkdayjobs.com/wday/cxs/chevron/jobs/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Salesforce",
+      "sector": "Tecnología / SaaS",
+      "url": "https://salesforce.wd12.myworkdayjobs.com/wday/cxs/salesforce/External_Career_Site/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Mastercard",
+      "sector": "Fintech / Pagos",
+      "url": "https://mastercard.wd1.myworkdayjobs.com/wday/cxs/mastercard/CorporateCareers/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Red Hat",
+      "sector": "Tecnología / Linux",
+      "url": "https://redhat.wd5.myworkdayjobs.com/wday/cxs/redhat/jobs/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Cisco",
+      "sector": "Tecnología / Redes",
+      "url": "https://cisco.wd5.myworkdayjobs.com/wday/cxs/cisco/Cisco_Careers/jobs",
+      "enabled": true
+    },
+    {
+      "name": "HP",
+      "sector": "Tecnología / Hardware",
+      "url": "https://hp.wd5.myworkdayjobs.com/wday/cxs/hp/ExternalCareerSite/jobs",
+      "enabled": true
+    }
+  ],
+  "teamtailor": [
+    {
+      "name": "Ripio",
+      "sector": "Fintech / Crypto",
+      "url": "https://ripio.teamtailor.com/jobs",
       "enabled": true
     }
   ]

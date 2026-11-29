@@ -17,6 +17,8 @@ from src.models.job import JobOffer
 from src.scrapers.ats.greenhouse import GreenhouseScraper
 from src.scrapers.ats.hiringroom import HiringRoomScraper
 from src.scrapers.ats.lever import LeverScraper
+from src.scrapers.ats.teamtailor import TeamtailorScraper
+from src.scrapers.ats.workday import WorkdayScraper
 from src.scrapers.bumeran import BumeranScraper
 from src.scrapers.computrabajo import ComputrabajoScraper
 from src.scrapers.indeed import IndeedScraper
@@ -177,6 +179,8 @@ def main(headless: bool = True, ats_only: bool = False) -> None:
         "hiringroom": HiringRoomScraper(headless=headless),
         "greenhouse": GreenhouseScraper(headless=headless),
         "lever": LeverScraper(headless=headless),
+        "workday": WorkdayScraper(headless=headless),
+        "teamtailor": TeamtailorScraper(headless=headless),
         "computrabajo": ComputrabajoScraper(headless=headless),
         "bumeran": BumeranScraper(headless=headless),
         "indeed": IndeedScraper(headless=headless),
