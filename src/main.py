@@ -207,18 +207,18 @@ if __name__ == "__main__":
     is_loop = "--loop" in sys.argv or "-l" in sys.argv
     is_visible = "--visible" in sys.argv or "--headed" in sys.argv
     run_headless = not is_visible
-    interval_seconds = 3600  # 60 minutos
+    interval_seconds = 10800  # 3 horas (180 minutos)
 
     if is_loop:
         logger.info(
-            "Modo continuo (--loop) activado: se ejecutará cada %d minutos (Navegador en segundo plano: %s).",
-            interval_seconds // 60,
+            "Modo continuo (--loop) activado: se ejecutará cada %d horas (Navegador en segundo plano: %s).",
+            interval_seconds // 3600,
             run_headless
         )
         try:
             while True:
                 main(headless=run_headless)
-                logger.info("--> Próxima búsqueda en %d minutos. Presiona Ctrl+C para detener.", interval_seconds // 60)
+                logger.info("--> Próxima búsqueda en %d horas. Presiona Ctrl+C para detener.", interval_seconds // 3600)
                 time.sleep(interval_seconds)
         except KeyboardInterrupt:
             logger.info("Ejecución continua detenida por el usuario.")

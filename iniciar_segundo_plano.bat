@@ -7,7 +7,7 @@ if not exist "data" mkdir data
 echo ========================================================
 echo   Iniciando Job Hunter Bot en Segundo Plano (Headless)
 echo ========================================================
-echo El scraper operara de forma silenciosa cada 60 minutos.
+echo El scraper operara de forma silenciosa cada 3 horas.
 echo No se abriran ventanas de navegador en tu pantalla.
 echo.
 

@@ -134,55 +134,55 @@
       "category": "San Martín - Búsqueda General",
       "url": "https://ar.indeed.com/jobs?l=San+Mart%C3%ADn%2C+Buenos+Aires&sort=date",
       "type": "general",
-      "enabled": true
+      "enabled": false
     },
     {
       "category": "Tres de Febrero (Caseros) - General",
       "url": "https://ar.indeed.com/jobs?l=Caseros%2C+Buenos+Aires&sort=date",
       "type": "general",
-      "enabled": true
+      "enabled": false
     },
     {
       "category": "Vicente López - General",
       "url": "https://ar.indeed.com/jobs?l=Vicente+L%C3%B3pez%2C+Buenos+Aires&sort=date",
       "type": "general",
-      "enabled": true
+      "enabled": false
     },
     {
       "category": "San Isidro - General",
       "url": "https://ar.indeed.com/jobs?l=San+Isidro%2C+Buenos+Aires&sort=date",
       "type": "general",
-      "enabled": true
+      "enabled": false
     },
     {
       "category": "Soporte Técnico",
       "url": "https://ar.indeed.com/jobs?q=soporte+tecnico&l=Buenos+Aires&sort=date",
       "type": "specific",
-      "enabled": true
+      "enabled": false
     },
     {
       "category": "Help Desk",
       "url": "https://ar.indeed.com/jobs?q=help+desk&l=Buenos+Aires&sort=date",
       "type": "specific",
-      "enabled": true
+      "enabled": false
     },
     {
       "category": "Mesa de Ayuda",
       "url": "https://ar.indeed.com/jobs?q=mesa+de+ayuda&l=Buenos+Aires&sort=date",
       "type": "specific",
-      "enabled": true
+      "enabled": false
     },
     {
       "category": "Farmacia",
       "url": "https://ar.indeed.com/jobs?q=farmacia&l=Buenos+Aires&sort=date",
       "type": "specific",
-      "enabled": true
+      "enabled": false
     },
     {
       "category": "Administrativo",
       "url": "https://ar.indeed.com/jobs?q=administrativo&l=Buenos+Aires&sort=date",
       "type": "specific",
-      "enabled": true
+      "enabled": false
     }
   ],
   "zonajobs": [

@@ -26,7 +26,7 @@
     const SUPABASE_URL = "https://mietblpwonqlrzbriblt.supabase.co";
     const SUPABASE_KEY = "sb_publishable_xmgnEOMqKEi5fMeepZw9VA_nZVT19PP";
     const APP_PIN = "1234";
-    const SYNC_INTERVAL_MINUTES = 60;
+    const SYNC_INTERVAL_MINUTES = 180;
 
     function cleanJobUrl(url) {
       if (!url) return "#";
@@ -71,7 +71,9 @@
         : `Actualizado hace ${Math.floor(diffMin / 60)}h ${diffMin % 60}m`;
 
       const remaining = SYNC_INTERVAL_MINUTES - diffMin;
-      let nextText = remaining > 1
+      let nextText = remaining >= 60
+        ? (remaining % 60 > 0 ? `Próxima en ${Math.floor(remaining / 60)}h ${remaining % 60}m` : `Próxima en ${Math.floor(remaining / 60)}h`)
+        : remaining > 1
         ? `Próxima en ${remaining} min`
         : remaining === 1
         ? "Próxima en 1 min"

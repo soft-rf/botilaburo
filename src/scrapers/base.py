@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 import logging
+import time
 from typing import Any, List, Optional
 
 from playwright.sync_api import Browser, BrowserContext, Page, Playwright, Route, sync_playwright
@@ -20,15 +21,18 @@ class BaseScraper(ABC):
         "Chrome/124.0.0.0 Safari/537.36"
     )
 
-    def __init__(self, headless: bool = True, block_assets: bool = True) -> None:
+    def __init__(self, headless: bool = True, block_assets: bool = True, request_delay_seconds: float = 2.0) -> None:
         """Inicializa el scraper base.
 
         Args:
             headless: Indica si el navegador debe ejecutarse en segundo plano (True) o visible (False).
             block_assets: Si es True, bloquea imágenes, videos y fuentes para acelerar la carga.
+            request_delay_seconds: Pausa cortés mínima (en segundos) entre solicitudes consecutivas.
         """
         self.headless: bool = headless
         self.block_assets: bool = block_assets
+        self.request_delay_seconds: float = request_delay_seconds
+        self._last_request_ts: float = 0.0
         self.logger: logging.Logger = logging.getLogger(self.__class__.__name__)
         self._playwright: Optional[Playwright] = None
         self._browser: Optional[Browser] = None
@@ -114,9 +118,15 @@ class BaseScraper(ABC):
         if owns_session:
             self.start()
 
+        # Pausa cortés uniforme entre solicitudes para todas las plataformas
+        elapsed = time.time() - self._last_request_ts
+        if self._last_request_ts > 0 and elapsed < self.request_delay_seconds:
+            time.sleep(self.request_delay_seconds - elapsed)
+
         page: Optional[Page] = None
         try:
             assert self._context is not None
+            self._last_request_ts = time.time()
             page = self._context.new_page()
             page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
             if wait_ms > 0:

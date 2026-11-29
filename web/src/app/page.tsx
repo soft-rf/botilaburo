@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 const APP_PIN = process.env.NEXT_PUBLIC_APP_PIN || "1234";
-const SYNC_INTERVAL_MINUTES = 60;
+const SYNC_INTERVAL_MINUTES = 180;
 
 const cleanJobUrl = (url: string) => {
   if (!url) return "#";
@@ -60,7 +60,11 @@ function formatSyncInfo(lastSyncIso: string | null, nowMs: number): { agoText: s
 
   const remaining = SYNC_INTERVAL_MINUTES - diffMin;
   let nextText = "";
-  if (remaining > 1) {
+  if (remaining >= 60) {
+    const rHrs = Math.floor(remaining / 60);
+    const rMin = remaining % 60;
+    nextText = rMin > 0 ? `Próxima en ${rHrs}h ${rMin}m` : `Próxima en ${rHrs}h`;
+  } else if (remaining > 1) {
     nextText = `Próxima en ${remaining} min`;
   } else if (remaining === 1) {
     nextText = "Próxima en 1 min";
