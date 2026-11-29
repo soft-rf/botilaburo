@@ -29,6 +29,16 @@ const cleanJobUrl = (url: string) => {
 
 const ATS_SOURCES = ["hiringroom", "greenhouse", "lever", "workday", "successfactors", "teamtailor"];
 
+const SOURCE_TABS: { id: string; label: string }[] = [
+  { id: "all", label: "Todas" },
+  { id: "ats", label: "Empresas" },
+  { id: "computrabajo", label: "CompuT" },
+  { id: "bumeran", label: "Bumeran" },
+  { id: "indeed", label: "Indeed" },
+  { id: "zonajobs", label: "ZonaJ" },
+  { id: "linkedin", label: "LinkedIn" },
+];
+
 const getBadgeClass = (source: string) => {
   const s = (source || "").toLowerCase();
   if (s === "computrabajo") return "bg-[#FFF3EB] text-[#D95B16] border border-[#FBD5BD]";
@@ -76,7 +86,7 @@ function formatSyncInfo(lastSyncIso: string | null, nowMs: number): { agoText: s
   } else if (remaining === 1) {
     nextText = "Próxima en 1 min";
   } else {
-    nextText = "Próxima actualización inminente";
+    nextText = "Próxima inminente";
   }
 
   return { agoText, nextText };
@@ -266,14 +276,14 @@ export default function Home() {
       <main className="flex min-h-screen items-center justify-center bg-[#F3F5F8] p-4">
         <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg">
           <div className="bg-[#0D3878] px-6 py-7 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-md">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl">
               <img
-                src="/logo.svg"
+                src="/logo.svg?v=2"
                 alt="Agarra la pala"
                 className="h-full w-full object-contain"
               />
             </div>
-            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-white">
+            <h1 className="font-brand mt-3 text-2xl font-extrabold tracking-tight text-white">
               Agarra la <span className="text-emerald-400">pala</span>
             </h1>
             <p className="mt-1 text-xs text-blue-100">Ingresa tu PIN de acceso personal</p>
@@ -312,64 +322,66 @@ export default function Home() {
 
   return (
     <main className="mx-auto min-h-screen max-w-md bg-[#F3F5F8] pb-24 text-[#1F2937]">
-      {/* HEADER ESTILO COMPUTRABAJO */}
-      <header className="sticky top-0 z-30 bg-[#0D3878] px-4 pt-3.5 pb-3 text-white shadow-md">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm">
+      {/* HEADER COMPACTO ESTILO APP NATIVA */}
+      <header className="sticky top-0 z-30 bg-[#0D3878]/95 backdrop-blur-md px-3.5 pt-2.5 pb-2.5 text-white shadow-md">
+        <div className="flex items-center justify-between gap-2">
+          {/* Marca e ícono integrados */}
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl">
               <img
-                src="/logo.svg"
+                src="/logo.svg?v=2"
                 alt="Agarra la pala"
                 className="h-full w-full object-contain"
               />
             </div>
-            <div>
-              <h1 className="text-lg font-extrabold leading-none tracking-tight text-white">
-                Agarra la <span className="text-emerald-400">pala</span>
-              </h1>
-              <span className="text-[11px] text-blue-200 font-medium">
-                Ofertas recientes (máx. 24h)
+            <h1 className="font-brand text-[20px] sm:text-[21px] font-extrabold leading-none tracking-tight text-white truncate">
+              Agarra la <span className="text-emerald-400">pala</span>
+            </h1>
+          </div>
+
+          {/* Cápsula unificada: Estado de sincronización + Botón refrescar */}
+          <div className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#082654]/90 border border-white/15 pl-2.5 pr-1 py-1">
+            <div className="flex flex-col items-end leading-[1.2] text-[10px]">
+              <span className="flex items-center gap-1 font-medium text-blue-100 whitespace-nowrap">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                {syncInfo.agoText}
+              </span>
+              <span className="flex items-center gap-1 font-semibold text-[#FFB27D] whitespace-nowrap">
+                <Timer className="h-2.5 w-2.5 shrink-0" />
+                {syncInfo.nextText}
               </span>
             </div>
-          </div>
-          <button
-            onClick={fetchJobs}
-            disabled={loading}
-            title="Actualizar ahora"
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white transition hover:bg-white/25 active:scale-95 disabled:opacity-50"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          </button>
-        </div>
-
-        {/* BARRA DE ESTADO DE SINCRONIZACIÓN DE BASE DE DATOS */}
-        <div className="mt-3 flex items-center justify-between rounded-lg bg-[#082654]/80 px-3 py-1.5 text-[11px] text-blue-100 border border-white/10">
-          <span className="flex items-center gap-1.5 font-medium">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            {syncInfo.agoText}
-          </span>
-          <span className="flex items-center gap-1 font-semibold text-[#FFB27D]">
-            <Timer className="h-3.5 w-3.5" />
-            {syncInfo.nextText}
-          </span>
-        </div>
-
-        {/* SELECTOR DE FUENTE (Portales y Motores ATS) */}
-        <div className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5 text-xs scrollbar-none">
-          {["all", "ats", "computrabajo", "bumeran", "indeed", "zonajobs", "linkedin"].map((src) => (
             <button
-              key={src}
-              onClick={() => setSelectedSource(src)}
-              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold capitalize transition ${
-                selectedSource === src
+              onClick={fetchJobs}
+              disabled={loading}
+              title="Actualizar ahora"
+              aria-label="Actualizar ofertas"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white transition-all duration-200 ease-out hover:bg-white/25 active:scale-90 disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            </button>
+          </div>
+        </div>
+
+        {/* SELECTOR DE FUENTE COMPACTO */}
+        <nav
+          aria-label="Filtrar por fuente"
+          className="mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5 text-[11.5px] no-scrollbar"
+        >
+          {SOURCE_TABS.map(({ id, label }) => (
+            <button
+              key={id}
+              onClick={() => setSelectedSource(id)}
+              className={`whitespace-nowrap rounded-full px-3 py-1 font-semibold transition-all duration-200 ease-out active:scale-95 ${
+                selectedSource === id
                   ? "bg-white text-[#0D3878] shadow-sm"
                   : "bg-white/10 text-blue-100 hover:bg-white/20"
               }`}
             >
-              {src === "all" ? "Todas las fuentes" : src === "ats" ? "Empresas (ATS)" : src}
+              {label}
             </button>
           ))}
-        </div>
+        </nav>
       </header>
 
       {/* PESTAÑAS DE ESTADO (Nuevas, Postuladas, Descartadas) */}
