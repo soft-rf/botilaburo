@@ -27,6 +27,8 @@ const cleanJobUrl = (url: string) => {
   return url.includes("computrabajo.com") ? url.split("#")[0] : url;
 };
 
+const ATS_SOURCES = ["hiringroom", "greenhouse", "lever", "workday", "successfactors", "teamtailor"];
+
 const getBadgeClass = (source: string) => {
   const s = (source || "").toLowerCase();
   if (s === "computrabajo") return "bg-[#FFF3EB] text-[#D95B16] border border-[#FBD5BD]";
@@ -35,6 +37,8 @@ const getBadgeClass = (source: string) => {
   if (s === "zonajobs") return "bg-rose-50 text-rose-700 border border-rose-200";
   if (s === "linkedin") return "bg-[#E8F3FF] text-[#0A66C2] border border-[#BBD9FA]";
   if (s === "hiringroom") return "bg-teal-50 text-teal-700 border border-teal-200";
+  if (s === "greenhouse") return "bg-emerald-50 text-emerald-700 border border-emerald-200";
+  if (s === "lever") return "bg-indigo-50 text-indigo-700 border border-indigo-200";
   return "bg-gray-100 text-gray-700 border border-gray-200";
 };
 
@@ -191,9 +195,10 @@ export default function Home() {
   // Filtrado de ofertas
   const filteredJobs = jobs.filter((job) => {
     const matchesTab = job.status === activeTab;
+    const srcLower = (job.source || "").toLowerCase();
     const matchesSource =
       selectedSource === "all" ||
-      (job.source || "").toLowerCase() === selectedSource.toLowerCase();
+      (selectedSource === "ats" ? ATS_SOURCES.includes(srcLower) : srcLower === selectedSource.toLowerCase());
     return matchesTab && matchesSource;
   });
 
@@ -349,7 +354,7 @@ export default function Home() {
 
         {/* SELECTOR DE FUENTE (Portales y Motores ATS) */}
         <div className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5 text-xs scrollbar-none">
-          {["all", "hiringroom", "computrabajo", "bumeran", "indeed", "zonajobs", "linkedin"].map((src) => (
+          {["all", "ats", "computrabajo", "bumeran", "indeed", "zonajobs", "linkedin"].map((src) => (
             <button
               key={src}
               onClick={() => setSelectedSource(src)}
@@ -359,7 +364,7 @@ export default function Home() {
                   : "bg-white/10 text-blue-100 hover:bg-white/20"
               }`}
             >
-              {src === "all" ? "Todas las fuentes" : src === "hiringroom" ? "Empresas (ATS)" : src}
+              {src === "all" ? "Todas las fuentes" : src === "ats" ? "Empresas (ATS)" : src}
             </button>
           ))}
         </div>

@@ -14,7 +14,9 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.models.job import JobOffer
+from src.scrapers.ats.greenhouse import GreenhouseScraper
 from src.scrapers.ats.hiringroom import HiringRoomScraper
+from src.scrapers.ats.lever import LeverScraper
 from src.scrapers.bumeran import BumeranScraper
 from src.scrapers.computrabajo import ComputrabajoScraper
 from src.scrapers.indeed import IndeedScraper
@@ -173,6 +175,8 @@ def main(headless: bool = True, ats_only: bool = False) -> None:
     # Inicializamos los scrapers disponibles para motores ATS y portales generales
     scrapers: Dict[str, Any] = {
         "hiringroom": HiringRoomScraper(headless=headless),
+        "greenhouse": GreenhouseScraper(headless=headless),
+        "lever": LeverScraper(headless=headless),
         "computrabajo": ComputrabajoScraper(headless=headless),
         "bumeran": BumeranScraper(headless=headless),
         "indeed": IndeedScraper(headless=headless),

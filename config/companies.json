@@ -108,5 +108,81 @@
       "url": "https://sportclub.hiringroom.com/jobs",
       "enabled": true
     }
+  ],
+  "greenhouse": [
+    {
+      "name": "Auth0 / Okta",
+      "sector": "Tecnología / Seguridad",
+      "url": "https://boards-api.greenhouse.io/v1/boards/okta/jobs",
+      "enabled": true
+    },
+    {
+      "name": "R/GA Buenos Aires",
+      "sector": "Tecnología / Digital",
+      "url": "https://boards-api.greenhouse.io/v1/boards/rga/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Wizeline",
+      "sector": "Software Factory / IT",
+      "url": "https://boards-api.greenhouse.io/v1/boards/wizeline/jobs",
+      "enabled": true
+    },
+    {
+      "name": "GitLab",
+      "sector": "Tecnología / Remoto",
+      "url": "https://boards-api.greenhouse.io/v1/boards/gitlab/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Stripe",
+      "sector": "Fintech / Pagos",
+      "url": "https://boards-api.greenhouse.io/v1/boards/stripe/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Datadog",
+      "sector": "Tecnología / Cloud",
+      "url": "https://boards-api.greenhouse.io/v1/boards/datadog/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Airbnb",
+      "sector": "Tecnología / Turismo",
+      "url": "https://boards-api.greenhouse.io/v1/boards/airbnb/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Vercel",
+      "sector": "Tecnología / Cloud",
+      "url": "https://boards-api.greenhouse.io/v1/boards/vercel/jobs",
+      "enabled": true
+    },
+    {
+      "name": "Cloudflare",
+      "sector": "Tecnología / Redes",
+      "url": "https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs",
+      "enabled": true
+    }
+  ],
+  "lever": [
+    {
+      "name": "Despegar",
+      "sector": "Turismo / Tech",
+      "url": "https://api.lever.co/v0/postings/despegar?mode=json",
+      "enabled": true
+    },
+    {
+      "name": "Airtm",
+      "sector": "Fintech / Remoto",
+      "url": "https://api.lever.co/v0/postings/airtm?mode=json",
+      "enabled": true
+    },
+    {
+      "name": "Kavak",
+      "sector": "E-commerce / Automotriz",
+      "url": "https://api.lever.co/v0/postings/kavak?mode=json",
+      "enabled": true
+    }
   ]
 }
