@@ -1,0 +1,17 @@
+{
+  "name": "Agarra la pala",
+  "short_name": "Agarra la pala",
+  "description": "Ofertas de empleo recién publicadas en tiempo real",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D3878",
+  "theme_color": "#0D3878",
+  "icons": [
+    {
+      "src": "/logo.svg?v=2",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

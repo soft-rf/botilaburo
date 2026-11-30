@@ -13,6 +13,11 @@ export const metadata: Metadata = {
   title: "Agarra la pala - Ofertas de Empleo en Tiempo Real",
   description: "Monitoreo y filtrado inteligente de ofertas de empleo recién publicadas",
   manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Agarra la pala",
+  },
   icons: {
     icon: "/logo.svg?v=2",
     shortcut: "/logo.svg?v=2",
@@ -25,6 +30,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: "cover",
   themeColor: "#0D3878",
 };
 
@@ -34,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className={plusJakarta.variable}>
+    <html lang="es" className={`${plusJakarta.variable} bg-[#0D3878]`}>
       <body className="min-h-screen bg-[#F3F5F8] text-[#1F2937] antialiased selection:bg-[#F36F21] selection:text-white">
         {children}
       </body>

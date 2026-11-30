@@ -323,7 +323,7 @@ export default function Home() {
   return (
     <main className="mx-auto min-h-screen max-w-md bg-[#F3F5F8] pb-24 text-[#1F2937]">
       {/* HEADER COMPACTO ESTILO APP NATIVA */}
-      <header className="sticky top-0 z-30 bg-[#0D3878]/95 backdrop-blur-md px-3.5 pt-2.5 pb-2.5 text-white shadow-md">
+      <header className="sticky top-0 z-30 bg-[#0D3878]/95 backdrop-blur-md px-3.5 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-3 text-white">
         <div className="flex items-center justify-between gap-2">
           {/* Marca e ícono integrados */}
           <div className="flex items-center gap-2 min-w-0">
@@ -334,7 +334,7 @@ export default function Home() {
                 className="h-full w-full object-contain"
               />
             </div>
-            <h1 className="font-brand text-[20px] sm:text-[21px] font-extrabold leading-none tracking-tight text-white truncate">
+            <h1 className="font-brand text-[20px] sm:text-[21px] font-extrabold leading-snug py-0.5 tracking-tight text-white truncate">
               Agarra la <span className="text-emerald-400">pala</span>
             </h1>
           </div>
@@ -366,7 +366,7 @@ export default function Home() {
         {/* SELECTOR DE FUENTE COMPACTO */}
         <nav
           aria-label="Filtrar por fuente"
-          className="mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5 text-[11.5px] no-scrollbar"
+          className="mt-3.5 flex gap-1.5 overflow-x-auto pb-0.5 text-[11.5px] no-scrollbar"
         >
           {SOURCE_TABS.map(({ id, label }) => (
             <button
@@ -385,21 +385,21 @@ export default function Home() {
       </header>
 
       {/* PESTAÑAS DE ESTADO (Nuevas, Postuladas, Descartadas) */}
-      <div className="flex border-b border-gray-200 bg-white px-2 text-xs font-bold shadow-sm">
+      <div className="flex border-t border-white/10 bg-[#082654] px-2 text-xs font-bold shadow-md">
         <button
           onClick={() => setActiveTab("new")}
-          className={`flex-1 border-b-[3px] py-3 text-center transition ${
+          className={`flex-1 border-b-[3px] py-2.5 text-center transition-all duration-200 ease-out active:scale-95 ${
             activeTab === "new"
-              ? "border-[#F36F21] text-[#0D3878]"
-              : "border-transparent text-gray-500 hover:text-gray-700"
+              ? "border-[#F36F21] text-white"
+              : "border-transparent text-blue-200/75 hover:text-white"
           }`}
         >
           Nuevas{" "}
           <span
             className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${
               activeTab === "new"
-                ? "bg-[#FFF3EB] text-[#D95B16]"
-                : "bg-gray-100 text-gray-500"
+                ? "bg-[#F36F21]/25 text-[#FFB27D]"
+                : "bg-white/10 text-blue-200/80"
             }`}
           >
             {countNew}
@@ -407,18 +407,18 @@ export default function Home() {
         </button>
         <button
           onClick={() => setActiveTab("applied")}
-          className={`flex-1 border-b-[3px] py-3 text-center transition ${
+          className={`flex-1 border-b-[3px] py-2.5 text-center transition-all duration-200 ease-out active:scale-95 ${
             activeTab === "applied"
-              ? "border-[#F36F21] text-[#0D3878]"
-              : "border-transparent text-gray-500 hover:text-gray-700"
+              ? "border-[#F36F21] text-white"
+              : "border-transparent text-blue-200/75 hover:text-white"
           }`}
         >
           Postuladas{" "}
           <span
             className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${
               activeTab === "applied"
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-gray-100 text-gray-500"
+                ? "bg-emerald-400/20 text-emerald-300"
+                : "bg-white/10 text-blue-200/80"
             }`}
           >
             {countApplied}
@@ -426,18 +426,18 @@ export default function Home() {
         </button>
         <button
           onClick={() => setActiveTab("discarded")}
-          className={`flex-1 border-b-[3px] py-3 text-center transition ${
+          className={`flex-1 border-b-[3px] py-2.5 text-center transition-all duration-200 ease-out active:scale-95 ${
             activeTab === "discarded"
-              ? "border-[#F36F21] text-[#0D3878]"
-              : "border-transparent text-gray-500 hover:text-gray-700"
+              ? "border-[#F36F21] text-white"
+              : "border-transparent text-blue-200/75 hover:text-white"
           }`}
         >
           Descartadas{" "}
           <span
             className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${
               activeTab === "discarded"
-                ? "bg-gray-200 text-gray-700"
-                : "bg-gray-100 text-gray-500"
+                ? "bg-white/20 text-white"
+                : "bg-white/10 text-blue-200/80"
             }`}
           >
             {countDiscarded}
