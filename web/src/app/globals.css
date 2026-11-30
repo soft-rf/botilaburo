@@ -9,9 +9,10 @@
   --brand-orange: #F36F21;
 }
 
+html,
 body {
   color: var(--foreground);
-  background: var(--background);
+  background: var(--brand-blue);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   -webkit-tap-highlight-color: transparent;
 }

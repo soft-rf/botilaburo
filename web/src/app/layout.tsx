@@ -31,7 +31,10 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#0D3878",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0D3878" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D3878" },
+  ],
 };
 
 export default function RootLayout({
@@ -41,7 +44,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" className={`${plusJakarta.variable} bg-[#0D3878]`}>
-      <body className="min-h-screen bg-[#F3F5F8] text-[#1F2937] antialiased selection:bg-[#F36F21] selection:text-white">
+      <body className="min-h-screen bg-[#0D3878] text-[#1F2937] antialiased selection:bg-[#F36F21] selection:text-white">
         {children}
       </body>
     </html>

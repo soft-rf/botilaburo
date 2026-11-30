@@ -12,7 +12,6 @@ import {
   Trash2,
   RefreshCw,
   Building2,
-  Globe,
   Timer,
   CheckSquare,
   Square
@@ -38,6 +37,12 @@ const SOURCE_TABS: { id: string; label: string }[] = [
   { id: "zonajobs", label: "ZonaJ" },
   { id: "linkedin", label: "LinkedIn" },
 ];
+
+const getSourceLabel = (source: string): string => {
+  const s = (source || "").toLowerCase();
+  const tab = SOURCE_TABS.find((t) => t.id === s);
+  return tab ? tab.label : source;
+};
 
 const getBadgeClass = (source: string) => {
   const s = (source || "").toLowerCase();
@@ -106,6 +111,7 @@ export default function Home() {
   const [previewJob, setPreviewJob] = useState<Job | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
+  const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
 
   // 1. Manejo de autenticación por PIN
   useEffect(() => {
@@ -114,6 +120,19 @@ export default function Home() {
       setIsAuthenticated(true);
     }
   }, []);
+
+  // Mostrar botón flotante para volver arriba al scrollear
+  useEffect(() => {
+    const onScroll = () => {
+      setShowScrollTop(window.scrollY > 260);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   // Actualizar reloj local cada 30 segundos para refrescar el contador de minutos
   useEffect(() => {
@@ -323,18 +342,19 @@ export default function Home() {
   return (
     <main className="mx-auto min-h-screen max-w-md bg-[#F3F5F8] pb-24 text-[#1F2937]">
       {/* HEADER COMPACTO ESTILO APP NATIVA */}
-      <header className="sticky top-0 z-30 bg-[#0D3878]/95 backdrop-blur-md px-3.5 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-3 text-white">
-        <div className="flex items-center justify-between gap-2">
-          {/* Marca e ícono integrados */}
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl">
-              <img
-                src="/logo.svg?v=2"
-                alt="Agarra la pala"
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <h1 className="font-brand text-[20px] sm:text-[21px] font-extrabold leading-snug py-0.5 tracking-tight text-white truncate">
+      <header className="sticky top-0 z-30 overflow-hidden bg-[#0D3878] px-3.5 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-3 text-white">
+        {/* Marca de agua de fondo: mano con pala de borde a borde */}
+        <img
+          src="/logo.svg?v=2"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-y-0 -left-1 z-0 h-full w-auto object-contain opacity-[0.22]"
+        />
+
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          {/* Título principal */}
+          <div className="flex items-center min-w-0">
+            <h1 className="font-brand text-[25px] sm:text-[26px] font-extrabold leading-snug py-0.5 tracking-tight text-white truncate drop-shadow-[0_1px_2px_rgba(8,38,84,0.65)]">
               Agarra la <span className="text-emerald-400">pala</span>
             </h1>
           </div>
@@ -366,7 +386,7 @@ export default function Home() {
         {/* SELECTOR DE FUENTE COMPACTO */}
         <nav
           aria-label="Filtrar por fuente"
-          className="mt-3.5 flex gap-1.5 overflow-x-auto pb-0.5 text-[11.5px] no-scrollbar"
+          className="relative z-10 mt-3.5 flex gap-1.5 overflow-x-auto pb-0.5 text-[11.5px] no-scrollbar"
         >
           {SOURCE_TABS.map(({ id, label }) => (
             <button
@@ -520,12 +540,11 @@ export default function Home() {
                     </button>
                   )}
                   <span
-                    className={`flex items-center gap-1 rounded-md px-2 py-0.5 font-bold uppercase tracking-wider ${getBadgeClass(
+                    className={`inline-flex items-center rounded-md px-2 py-0.5 font-bold tracking-wide ${getBadgeClass(
                       job.source
                     )}`}
                   >
-                    <Globe className="h-3 w-3" />
-                    {job.source}
+                    {getSourceLabel(job.source)}
                   </span>
                 </div>
                 <span className="flex items-center gap-1 font-medium text-[#5C6873]">
@@ -576,7 +595,8 @@ export default function Home() {
                     <button
                       onClick={() => updateJobStatus(job.id, "discarded")}
                       title="Descartar"
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 transition active:scale-95"
+                      aria-label="Descartar oferta"
+                      className="flex h-9 w-9 items-center justify-center bg-transparent text-black transition-all duration-200 ease-out hover:text-rose-600 active:scale-90"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -610,6 +630,40 @@ export default function Home() {
         )}
       </section>
 
+      {/* BOTÓN FLOTANTE VOLVER ARRIBA (circle-fading-arrow-up sin fondo) */}
+      {!previewJob && (
+        <button
+          type="button"
+          onClick={scrollToTop}
+          aria-label="Volver arriba"
+          title="Volver arriba"
+          className={`fixed bottom-6 right-5 z-40 bg-transparent p-1 text-[#082654] transition-all duration-300 ease-out active:scale-90 ${
+            showScrollTop
+              ? "opacity-100 translate-y-0 scale-100"
+              : "opacity-0 translate-y-3 scale-90 pointer-events-none"
+          }`}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-10 w-10 drop-shadow-sm"
+          >
+            <path d="M12 2a10 10 0 0 1 7.38 16.75" />
+            <path d="m16 12-4-4-4 4" />
+            <path d="M12 16V8" />
+            <path d="M2.5 8.875a10 10 0 0 0-.5 3" />
+            <path d="M2.83 16a10 10 0 0 0 2.43 3.4" />
+            <path d="M4.636 5.235a10 10 0 0 1 .891-.857" />
+            <path d="M8.644 21.42a10 10 0 0 0 7.631-.38" />
+          </svg>
+        </button>
+      )}
+
       {/* MODAL / DRAWER DE VISTA PREVIA COMPLETA */}
       {previewJob && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#0D3878]/40 backdrop-blur-[2px] p-0 sm:items-center sm:p-4">
@@ -618,11 +672,11 @@ export default function Home() {
             <div className="flex items-start justify-between border-b border-gray-200 pb-3">
               <div className="pr-3">
                 <span
-                  className={`inline-block rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${getBadgeClass(
+                  className={`inline-block rounded px-2 py-0.5 text-[10px] font-bold tracking-wide ${getBadgeClass(
                     previewJob.source
                   )}`}
                 >
-                  {previewJob.source}
+                  {getSourceLabel(previewJob.source)}
                 </span>
                 <h2 className="mt-1.5 text-base font-bold text-[#0D3878] leading-snug">
                   {previewJob.title}
