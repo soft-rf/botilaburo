@@ -35,7 +35,7 @@ def _translate_workday_posted_on(posted_on: str) -> str:
 class WorkdayScraper(BaseScraper):
     """Extrae vacantes estructuradas desde la API JSON pública de Workday."""
 
-    def __init__(self, headless: bool = True, request_delay_seconds: float = 1.5) -> None:
+    def __init__(self, headless: bool = True, request_delay_seconds: float = 2.5) -> None:
         """Inicializa el conector HTTP ligero para Workday (sin navegador Chromium)."""
         super().__init__(headless=headless, block_assets=True, request_delay_seconds=request_delay_seconds)
 

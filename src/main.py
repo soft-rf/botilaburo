@@ -38,6 +38,9 @@ logging.basicConfig(
 )
 logger = logging.getLogger("JobHunterBot")
 
+PORTAL_MAX_AGE_MINUTES = 24 * 60       # 24 horas para portales generales
+ATS_MAX_AGE_MINUTES = 14 * 24 * 60     # 14 días para motores ATS corporativos
+
 
 def load_config_urls(config_path: Path) -> List[dict]:
     """Carga y retorna las URLs habilitadas de todos los portales configurados.
@@ -221,8 +224,11 @@ def main(headless: bool = True, ats_only: bool = False) -> None:
                 # 1. Filtro geográfico estricto (CABA, San Martín, Tres de Febrero, Zona Norte, Remoto)
                 valid_loc_offers = [o for o in extracted_offers if is_allowed_location(o.location)]
 
-                # 2. Filtro temporal de las 24 horas (1440 minutos)
-                fresh_offers = [o for o in valid_loc_offers if is_within_time_window(o.published_time_text, max_minutes=1440)]
+                # 2. Filtro temporal diferenciado (24h para portales generales, 14 días para ATS corporativos)
+                is_ats = bool(target.get("is_ats"))
+                max_minutes = ATS_MAX_AGE_MINUTES if is_ats else PORTAL_MAX_AGE_MINUTES
+                window_label = "14d" if is_ats else "24h"
+                fresh_offers = [o for o in valid_loc_offers if is_within_time_window(o.published_time_text, max_minutes=max_minutes)]
 
                 # 3. Filtro semántico de palabras clave (inclusión de perfiles y exclusión de términos no deseados)
                 relevant_offers: List[JobOffer] = []
@@ -233,12 +239,12 @@ def main(headless: bool = True, ats_only: bool = False) -> None:
                     else:
                         logger.info("  [DESCARTADA] %s -> %s", o.title, reason)
 
-                # 4. Filtro de duplicados (evita las ya vistas en las últimas 24 horas)
+                # 4. Filtro de duplicados (evita las ya vistas en los últimos 14 días)
                 new_offers = deduplicator.filter_new_offers(relevant_offers)
 
                 logger.info(
-                    "[%s] %d encontradas | %d en zona | %d < 24h | %d relevantes | %d nuevas a guardar",
-                    category, len(extracted_offers), len(valid_loc_offers), len(fresh_offers), len(relevant_offers), len(new_offers)
+                    "[%s] %d encontradas | %d en zona | %d < %s | %d relevantes | %d nuevas a guardar",
+                    category, len(extracted_offers), len(valid_loc_offers), len(fresh_offers), window_label, len(relevant_offers), len(new_offers)
                 )
 
                 for offer in new_offers:

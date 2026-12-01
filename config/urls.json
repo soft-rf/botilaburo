@@ -128,7 +128,7 @@
       "category": "CABA - Búsqueda General",
       "url": "https://ar.indeed.com/jobs?l=Capital+Federal%2C+Buenos+Aires&sort=date",
       "type": "general",
-      "enabled": true
+      "enabled": false
     },
     {
       "category": "San Martín - Búsqueda General",

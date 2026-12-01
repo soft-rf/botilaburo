@@ -33,13 +33,14 @@ const SOURCE_TABS: { id: string; label: string }[] = [
   { id: "ats", label: "Empresas" },
   { id: "computrabajo", label: "CompuT" },
   { id: "bumeran", label: "Bumeran" },
-  { id: "indeed", label: "Indeed" },
+  // { id: "indeed", label: "Indeed" }, // Desactivado temporalmente por bloqueos de Cloudflare
   { id: "zonajobs", label: "ZonaJ" },
   { id: "linkedin", label: "LinkedIn" },
 ];
 
 const getSourceLabel = (source: string): string => {
   const s = (source || "").toLowerCase();
+  if (s === "indeed") return "Indeed";
   const tab = SOURCE_TABS.find((t) => t.id === s);
   return tab ? tab.label : source;
 };

@@ -11,6 +11,7 @@ ALLOWED_LOCATION_KEYWORDS: List[str] = [
     # CABA / Capital Federal
     "capital federal",
     "caba",
+    "ciudad autonoma de buenos aires",
     "buenos aires (capital federal)",
     "buenos aires, buenos aires",
     "buenos aires, provincia de buenos aires",
@@ -57,9 +58,27 @@ ALLOWED_LOCATION_KEYWORDS: List[str] = [
     "san isidro",
     # Modalidades a distancia
     "remoto",
+    "remote",
     "hibrido",
+    "hybrid",
     "desde casa",
     "teletrabajo"
+]
+
+# Formatos exactos o de prefijo usados por motores ATS corporativos para CABA/AMBA.
+# Se validan por igualdad exacta o prefijo para NO aceptar partidos lejanos de PBA
+# (ej: 'Pilar, Buenos Aires, Argentina' o 'Villa de Mayo, Buenos Aires, Argentina').
+ALLOWED_EXACT_LOCATIONS: List[str] = [
+    "buenos aires",
+    "buenos aires, argentina",
+    "argentina - buenos aires",
+    "buenos aires (argentina)",
+]
+
+ALLOWED_PREFIX_LOCATIONS: List[str] = [
+    "buenos aires, argentina",
+    "argentina - buenos aires",
+    "buenos aires (",
 ]
 
 
@@ -103,6 +122,12 @@ def is_allowed_location(location_text: str) -> bool:
 
     # Si contiene explícitamente mención a Capital Federal o CABA, se acepta
     if "capital federal" in normalized_loc or "caba" in normalized_loc:
+        return True
+
+    # Formatos corporativos de ATS para Buenos Aires (exactos o por prefijo seguro)
+    if normalized_loc in ALLOWED_EXACT_LOCATIONS:
+        return True
+    if any(normalized_loc.startswith(prefix) for prefix in ALLOWED_PREFIX_LOCATIONS):
         return True
 
     # Verificar coincidencia con alguna de las palabras clave permitidas
