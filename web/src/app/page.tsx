@@ -14,7 +14,9 @@ import {
   Building2,
   Timer,
   CheckSquare,
-  Square
+  Square,
+  Search,
+  X
 } from "lucide-react";
 
 const APP_PIN = process.env.NEXT_PUBLIC_APP_PIN || "1234";
@@ -37,6 +39,12 @@ const SOURCE_TABS: { id: string; label: string }[] = [
   { id: "zonajobs", label: "ZonaJ" },
   { id: "linkedin", label: "LinkedIn" },
 ];
+
+const normalizeText = (text: string): string =>
+  (text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 
 const getSourceLabel = (source: string): string => {
   const s = (source || "").toLowerCase();
@@ -109,6 +117,7 @@ export default function Home() {
   const [loading, setLoading] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<"new" | "applied" | "discarded">("new");
   const [selectedSource, setSelectedSource] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [previewJob, setPreviewJob] = useState<Job | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
@@ -219,10 +228,20 @@ export default function Home() {
     }
   };
 
-  // Limpiar selección al cambiar de pestaña o filtro de portal
+  // Limpiar selección al cambiar de pestaña, filtro de portal o búsqueda
   useEffect(() => {
     setSelectedIds([]);
-  }, [activeTab, selectedSource]);
+  }, [activeTab, selectedSource, searchQuery]);
+
+  const normalizedQuery = normalizeText(searchQuery.trim());
+
+  const matchesSearch = (job: Job): boolean => {
+    if (!normalizedQuery) return true;
+    const haystack = normalizeText(
+      `${job.title || ""} ${job.company || ""} ${job.location || ""} ${job.full_description || ""}`
+    );
+    return haystack.includes(normalizedQuery);
+  };
 
   // Filtrado de ofertas
   const filteredJobs = jobs.filter((job) => {
@@ -231,7 +250,7 @@ export default function Home() {
     const matchesSource =
       selectedSource === "all" ||
       (selectedSource === "ats" ? ATS_SOURCES.includes(srcLower) : srcLower === selectedSource.toLowerCase());
-    return matchesTab && matchesSource;
+    return matchesTab && matchesSource && matchesSearch(job);
   });
 
   const isHistoryTab = activeTab === "applied" || activeTab === "discarded";
@@ -285,9 +304,9 @@ export default function Home() {
     }
   };
 
-  const countNew = jobs.filter((j) => j.status === "new").length;
-  const countApplied = jobs.filter((j) => j.status === "applied").length;
-  const countDiscarded = jobs.filter((j) => j.status === "discarded").length;
+  const countNew = jobs.filter((j) => j.status === "new" && matchesSearch(j)).length;
+  const countApplied = jobs.filter((j) => j.status === "applied" && matchesSearch(j)).length;
+  const countDiscarded = jobs.filter((j) => j.status === "discarded" && matchesSearch(j)).length;
   const syncInfo = formatSyncInfo(lastSyncAt, nowMs);
 
   // Pantalla de bloqueo estilo Computrabajo
@@ -342,128 +361,154 @@ export default function Home() {
 
   return (
     <main className="mx-auto min-h-screen max-w-md bg-[#F3F5F8] pb-24 text-[#1F2937]">
-      {/* HEADER COMPACTO ESTILO APP NATIVA */}
-      <header className="sticky top-0 z-30 overflow-hidden bg-[#0D3878] px-3.5 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-3 text-white">
-        {/* Marca de agua de fondo: mano con pala de borde a borde */}
-        <img
-          src="/logo.svg?v=2"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none select-none absolute inset-y-0 -left-1 z-0 h-full w-auto object-contain opacity-[0.22]"
-        />
+      {/* BLOQUE SUPERIOR FIJO: HEADER + BUSCADOR + PESTAÑAS DE ESTADO */}
+      <div className="sticky top-0 z-30 shadow-md">
+        {/* HEADER COMPACTO ESTILO APP NATIVA */}
+        <header className="relative overflow-hidden bg-[#0D3878] px-3.5 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-3 text-white">
+          {/* Marca de agua de fondo: mano con pala de borde a borde */}
+          <img
+            src="/logo.svg?v=2"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-y-0 -left-1 z-0 h-full w-auto object-contain opacity-[0.22]"
+          />
 
-        <div className="relative z-10 flex items-center justify-between gap-2">
-          {/* Título principal */}
-          <div className="flex items-center min-w-0">
-            <h1 className="font-brand text-[25px] sm:text-[26px] font-extrabold leading-snug py-0.5 tracking-tight text-white truncate drop-shadow-[0_1px_2px_rgba(8,38,84,0.65)]">
-              Agarra la <span className="text-emerald-400">pala</span>
-            </h1>
-          </div>
-
-          {/* Cápsula unificada: Estado de sincronización + Botón refrescar */}
-          <div className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#082654]/90 border border-white/15 pl-2.5 pr-1 py-1">
-            <div className="flex flex-col items-end leading-[1.2] text-[10px]">
-              <span className="flex items-center gap-1 font-medium text-blue-100 whitespace-nowrap">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                {syncInfo.agoText}
-              </span>
-              <span className="flex items-center gap-1 font-semibold text-[#FFB27D] whitespace-nowrap">
-                <Timer className="h-2.5 w-2.5 shrink-0" />
-                {syncInfo.nextText}
-              </span>
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            {/* Título principal */}
+            <div className="flex items-center min-w-0">
+              <h1 className="font-brand text-[25px] sm:text-[26px] font-extrabold leading-snug py-0.5 tracking-tight text-white truncate drop-shadow-[0_1px_2px_rgba(8,38,84,0.65)]">
+                Agarra la <span className="text-emerald-400">pala</span>
+              </h1>
             </div>
-            <button
-              onClick={fetchJobs}
-              disabled={loading}
-              title="Actualizar ahora"
-              aria-label="Actualizar ofertas"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white transition-all duration-200 ease-out hover:bg-white/25 active:scale-90 disabled:opacity-50"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            </button>
-          </div>
-        </div>
 
-        {/* SELECTOR DE FUENTE COMPACTO */}
-        <nav
-          aria-label="Filtrar por fuente"
-          className="relative z-10 mt-3.5 flex gap-1.5 overflow-x-auto pb-0.5 text-[11.5px] no-scrollbar"
-        >
-          {SOURCE_TABS.map(({ id, label }) => (
-            <button
-              key={id}
-              onClick={() => setSelectedSource(id)}
-              className={`whitespace-nowrap rounded-full px-3 py-1 font-semibold transition-all duration-200 ease-out active:scale-95 ${
-                selectedSource === id
-                  ? "bg-white text-[#0D3878] shadow-sm"
-                  : "bg-white/10 text-blue-100 hover:bg-white/20"
+            {/* Cápsula unificada: Estado de sincronización + Botón refrescar */}
+            <div className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#082654]/90 border border-white/15 pl-2.5 pr-1 py-1">
+              <div className="flex flex-col items-end leading-[1.2] text-[10px]">
+                <span className="flex items-center gap-1 font-medium text-blue-100 whitespace-nowrap">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                  {syncInfo.agoText}
+                </span>
+                <span className="flex items-center gap-1 font-semibold text-[#FFB27D] whitespace-nowrap">
+                  <Timer className="h-2.5 w-2.5 shrink-0" />
+                  {syncInfo.nextText}
+                </span>
+              </div>
+              <button
+                onClick={fetchJobs}
+                disabled={loading}
+                title="Actualizar ahora"
+                aria-label="Actualizar ofertas"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white transition-all duration-200 ease-out hover:bg-white/25 active:scale-90 disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              </button>
+            </div>
+          </div>
+
+          {/* SELECTOR DE FUENTE COMPACTO */}
+          <nav
+            aria-label="Filtrar por fuente"
+            className="relative z-10 mt-3.5 flex gap-1.5 overflow-x-auto pb-0.5 text-[11.5px] no-scrollbar"
+          >
+            {SOURCE_TABS.map(({ id, label }) => (
+              <button
+                key={id}
+                onClick={() => setSelectedSource(id)}
+                className={`whitespace-nowrap rounded-full px-3 py-1 font-semibold transition-all duration-200 ease-out active:scale-95 ${
+                  selectedSource === id
+                    ? "bg-white text-[#0D3878] shadow-sm"
+                    : "bg-white/10 text-blue-100 hover:bg-white/20"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+
+          {/* BARRA DE BÚSQUEDA INSTANTÁNEA (0ms en cliente) */}
+          <div className="relative z-10 mt-2.5">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-blue-200/80" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar puesto, empresa o zona..."
+              aria-label="Buscar ofertas"
+              className="w-full rounded-xl border border-white/15 bg-[#082654]/85 py-2 pl-8 pr-8 text-xs text-white placeholder:text-blue-200/65 transition-all duration-200 ease-out focus:border-white/40 focus:bg-[#082654] focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Limpiar búsqueda"
+                className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-blue-100 transition hover:bg-white/25 active:scale-90"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* PESTAÑAS DE ESTADO FIJAS (Nuevas, Postuladas, Descartadas) */}
+        <div className="flex border-t border-white/10 bg-[#082654] px-2 text-xs font-bold">
+          <button
+            onClick={() => setActiveTab("new")}
+            className={`flex-1 border-b-[3px] py-2.5 text-center transition-all duration-200 ease-out active:scale-95 ${
+              activeTab === "new"
+                ? "border-[#F36F21] text-white"
+                : "border-transparent text-blue-200/75 hover:text-white"
+            }`}
+          >
+            Nuevas{" "}
+            <span
+              className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${
+                activeTab === "new"
+                  ? "bg-[#F36F21]/25 text-[#FFB27D]"
+                  : "bg-white/10 text-blue-200/80"
               }`}
             >
-              {label}
-            </button>
-          ))}
-        </nav>
-      </header>
-
-      {/* PESTAÑAS DE ESTADO (Nuevas, Postuladas, Descartadas) */}
-      <div className="flex border-t border-white/10 bg-[#082654] px-2 text-xs font-bold shadow-md">
-        <button
-          onClick={() => setActiveTab("new")}
-          className={`flex-1 border-b-[3px] py-2.5 text-center transition-all duration-200 ease-out active:scale-95 ${
-            activeTab === "new"
-              ? "border-[#F36F21] text-white"
-              : "border-transparent text-blue-200/75 hover:text-white"
-          }`}
-        >
-          Nuevas{" "}
-          <span
-            className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${
-              activeTab === "new"
-                ? "bg-[#F36F21]/25 text-[#FFB27D]"
-                : "bg-white/10 text-blue-200/80"
-            }`}
-          >
-            {countNew}
-          </span>
-        </button>
-        <button
-          onClick={() => setActiveTab("applied")}
-          className={`flex-1 border-b-[3px] py-2.5 text-center transition-all duration-200 ease-out active:scale-95 ${
-            activeTab === "applied"
-              ? "border-[#F36F21] text-white"
-              : "border-transparent text-blue-200/75 hover:text-white"
-          }`}
-        >
-          Postuladas{" "}
-          <span
-            className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${
+              {countNew}
+            </span>
+          </button>
+          <button
+            onClick={() => setActiveTab("applied")}
+            className={`flex-1 border-b-[3px] py-2.5 text-center transition-all duration-200 ease-out active:scale-95 ${
               activeTab === "applied"
-                ? "bg-emerald-400/20 text-emerald-300"
-                : "bg-white/10 text-blue-200/80"
+                ? "border-[#F36F21] text-white"
+                : "border-transparent text-blue-200/75 hover:text-white"
             }`}
           >
-            {countApplied}
-          </span>
-        </button>
-        <button
-          onClick={() => setActiveTab("discarded")}
-          className={`flex-1 border-b-[3px] py-2.5 text-center transition-all duration-200 ease-out active:scale-95 ${
-            activeTab === "discarded"
-              ? "border-[#F36F21] text-white"
-              : "border-transparent text-blue-200/75 hover:text-white"
-          }`}
-        >
-          Descartadas{" "}
-          <span
-            className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${
+            Postuladas{" "}
+            <span
+              className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${
+                activeTab === "applied"
+                  ? "bg-emerald-400/20 text-emerald-300"
+                  : "bg-white/10 text-blue-200/80"
+              }`}
+            >
+              {countApplied}
+            </span>
+          </button>
+          <button
+            onClick={() => setActiveTab("discarded")}
+            className={`flex-1 border-b-[3px] py-2.5 text-center transition-all duration-200 ease-out active:scale-95 ${
               activeTab === "discarded"
-                ? "bg-white/20 text-white"
-                : "bg-white/10 text-blue-200/80"
+                ? "border-[#F36F21] text-white"
+                : "border-transparent text-blue-200/75 hover:text-white"
             }`}
           >
-            {countDiscarded}
-          </span>
-        </button>
+            Descartadas{" "}
+            <span
+              className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${
+                activeTab === "discarded"
+                  ? "bg-white/20 text-white"
+                  : "bg-white/10 text-blue-200/80"
+              }`}
+            >
+              {countDiscarded}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* LISTADO DE OFERTAS */}
@@ -504,12 +549,27 @@ export default function Home() {
         ) : filteredJobs.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white py-14 px-6 text-center text-gray-500">
             <Briefcase className="h-9 w-9 text-gray-300 mb-2" />
-            <p className="text-sm font-bold text-[#0D3878]">No hay ofertas en esta sección</p>
-            <p className="text-xs text-gray-500 mt-1 max-w-[260px]">
-              {activeTab === "new"
-                ? "El bot buscará nuevas vacantes automáticamente en el próximo ciclo."
-                : "Las ofertas aquí se limpian automáticamente tras 24 horas."}
+            <p className="text-sm font-bold text-[#0D3878]">
+              {normalizedQuery
+                ? `Sin resultados para "${searchQuery.trim()}"`
+                : "No hay ofertas en esta sección"}
             </p>
+            <p className="text-xs text-gray-500 mt-1 max-w-[260px]">
+              {normalizedQuery
+                ? "Probá con otra palabra clave o limpiá el buscador."
+                : activeTab === "new"
+                  ? "El bot buscará nuevas vacantes automáticamente en el próximo ciclo."
+                  : "Las ofertas aquí se limpian automáticamente tras 24 horas."}
+            </p>
+            {normalizedQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="mt-3 rounded-lg bg-[#F0F5FC] px-3 py-1.5 text-xs font-bold text-[#0D3878] transition hover:bg-[#E1ECFA] active:scale-95"
+              >
+                Limpiar búsqueda
+              </button>
+            )}
           </div>
         ) : (
           filteredJobs.map((job) => {
