@@ -16,8 +16,16 @@ import {
   CheckSquare,
   Square,
   Search,
-  X
+  X,
+  SlidersHorizontal
 } from "lucide-react";
+import { UserPreferences } from "@/types/onboarding";
+import {
+  DEFAULT_PREFERENCES,
+  hasCustomPreferences,
+  loadPreferences,
+} from "@/lib/preferences";
+import PreferencesSheet from "@/components/PreferencesSheet";
 
 const APP_PIN = process.env.NEXT_PUBLIC_APP_PIN || "1234";
 const SYNC_INTERVAL_MINUTES = 180;
@@ -122,13 +130,16 @@ export default function Home() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
+  const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFERENCES);
+  const [showPreferencesSheet, setShowPreferencesSheet] = useState<boolean>(false);
 
-  // 1. Manejo de autenticación por PIN
+  // 1. Manejo de autenticación por PIN + carga de preferencias locales
   useEffect(() => {
     const savedAuth = localStorage.getItem("job_hunter_auth");
     if (savedAuth === "true") {
       setIsAuthenticated(true);
     }
+    setPreferences(loadPreferences());
   }, []);
 
   // Mostrar botón flotante para volver arriba al scrollear
@@ -425,27 +436,45 @@ export default function Home() {
             ))}
           </nav>
 
-          {/* BARRA DE BÚSQUEDA INSTANTÁNEA (0ms en cliente) */}
-          <div className="relative z-10 mt-2.5">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-blue-200/80" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar puesto, empresa o zona..."
-              aria-label="Buscar ofertas"
-              className="w-full rounded-xl border border-white/15 bg-[#082654]/85 py-2 pl-8 pr-8 text-xs text-white placeholder:text-blue-200/65 transition-all duration-200 ease-out focus:border-white/40 focus:bg-[#082654] focus:outline-none"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="Limpiar búsqueda"
-                className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-blue-100 transition hover:bg-white/25 active:scale-90"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
+          {/* BARRA DE BÚSQUEDA INSTANTÁNEA (0ms en cliente) + EDICIÓN RÁPIDA DE PREFERENCIAS */}
+          <div className="relative z-10 mt-2.5 flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-blue-200/80" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar puesto, empresa o zona..."
+                aria-label="Buscar ofertas"
+                className="w-full rounded-xl border border-white/15 bg-[#082654]/85 py-2 pl-8 pr-8 text-xs text-white placeholder:text-blue-200/65 transition-all duration-200 ease-out focus:border-white/40 focus:bg-[#082654] focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Limpiar búsqueda"
+                  className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-blue-100 transition hover:bg-white/25 active:scale-90"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowPreferencesSheet(true)}
+              title="Preferencias rápidas"
+              aria-label="Abrir preferencias rápidas"
+              className="relative flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#082654]/85 text-blue-100 transition-all duration-200 ease-out hover:border-white/35 hover:bg-[#082654] hover:text-white active:scale-90"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              {hasCustomPreferences(preferences) && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-emerald-400"
+                />
+              )}
+            </button>
           </div>
         </header>
 
@@ -793,6 +822,14 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {/* PANEL LIVIANO DE EDICIÓN RÁPIDA DE PREFERENCIAS (1 toque) */}
+      <PreferencesSheet
+        isOpen={showPreferencesSheet}
+        initialPreferences={preferences}
+        onClose={() => setShowPreferencesSheet(false)}
+        onSaved={(next) => setPreferences(next)}
+      />
     </main>
   );
 }
