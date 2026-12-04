@@ -11,6 +11,11 @@ const PREFERENCES_STORAGE_KEY = "agarra_la_pala_preferences_v1";
 const VALID_ZONES = new Set<string>(MACRO_ZONES);
 const VALID_SCHEDULES = new Set<string>(WORK_SCHEDULES.map((s) => s.id));
 
+// Migración silenciosa de etiquetas previas para no perder selecciones guardadas
+const LEGACY_ZONE_MAP: Record<string, MacroZone> = {
+  Rosario: "Santa Fe",
+};
+
 export const DEFAULT_PREFERENCES: UserPreferences = {
   macroZones: [],
   schedule: "any",
@@ -32,8 +37,19 @@ export function loadPreferences(): UserPreferences {
 
     const parsed = JSON.parse(raw) as Partial<UserPreferences>;
     const macroZones = Array.isArray(parsed.macroZones)
-      ? parsed.macroZones.filter(
-          (z): z is MacroZone => typeof z === "string" && VALID_ZONES.has(z)
+      ? Array.from(
+          new Set(
+            parsed.macroZones
+              .map((z) =>
+                typeof z === "string" && z in LEGACY_ZONE_MAP
+                  ? LEGACY_ZONE_MAP[z]
+                  : z
+              )
+              .filter(
+                (z): z is MacroZone =>
+                  typeof z === "string" && VALID_ZONES.has(z)
+              )
+          )
         )
       : [];
 

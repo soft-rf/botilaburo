@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
-import { MapPin, Clock, Check, Sparkles } from "lucide-react";
+import React, { useState } from "react";
+import { MapPin, Clock, Check, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
 import {
-  MACRO_ZONES,
   MacroZone,
+  OTHER_PROVINCES,
+  PRIMARY_MACRO_ZONES,
   WORK_SCHEDULES,
   WorkSchedule,
 } from "@/types/onboarding";
@@ -19,8 +20,8 @@ interface PreferencesSelectorProps {
 }
 
 /**
- * Selector reutilizable de Preferencias (Macro-zonas de Argentina + Jornada).
- * Se comparte entre la Pantalla 3 del Onboarding y el panel de Edición Rápida del feed.
+ * Selector reutilizable de Preferencias (Macro-zonas + 23 provincias de Argentina + Jornada).
+ * Muestra las zonas más frecuentes en 1 toque y un desplegable liviano para el resto de las provincias.
  */
 export default function PreferencesSelector({
   macroZones,
@@ -30,6 +31,18 @@ export default function PreferencesSelector({
   onSelectSchedule,
   compact = false,
 }: PreferencesSelectorProps) {
+  const [showAllProvinces, setShowAllProvinces] = useState(false);
+
+  // Si el usuario tiene provincias secundarias elegidas, mantenerlas visibles aunque el desplegable esté cerrado
+  const selectedOtherProvinces = OTHER_PROVINCES.filter((p) =>
+    macroZones.includes(p)
+  );
+  const visibleZones: MacroZone[] = showAllProvinces
+    ? [...PRIMARY_MACRO_ZONES, ...OTHER_PROVINCES]
+    : [...PRIMARY_MACRO_ZONES, ...selectedOtherProvinces];
+
+  const hiddenCount = OTHER_PROVINCES.length - selectedOtherProvinces.length;
+
   return (
     <div className={compact ? "space-y-4" : "space-y-5"}>
       {/* Aviso de filosofía: ordenamiento, no bloqueo */}
@@ -41,9 +54,9 @@ export default function PreferencesSelector({
         </p>
       </div>
 
-      {/* Macro-zonas de Argentina (multi-selección) */}
+      {/* Macro-zonas y provincias de Argentina (multi-selección) */}
       <section>
-        <div className="mb-2.5 flex items-center justify-between gap-2">
+        <div className="mb-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <MapPin className="h-4 w-4 text-[#0D3878]" />
             <h2 className="text-xs font-bold uppercase tracking-wide text-[#0D3878]">
@@ -71,7 +84,7 @@ export default function PreferencesSelector({
         </p>
 
         <div className="flex flex-wrap gap-2">
-          {MACRO_ZONES.map((zone) => {
+          {visibleZones.map((zone) => {
             const isSelected = macroZones.includes(zone);
             return (
               <button
@@ -91,6 +104,26 @@ export default function PreferencesSelector({
             );
           })}
         </div>
+
+        {/* Botón desplegable para el resto de las provincias de Argentina */}
+        <button
+          type="button"
+          onClick={() => setShowAllProvinces((prev) => !prev)}
+          aria-expanded={showAllProvinces}
+          className="mt-2.5 inline-flex items-center gap-1 rounded-xl px-2 py-1 text-xs font-semibold text-[#0D3878] transition hover:bg-[#0D3878]/10 active:scale-95"
+        >
+          {showAllProvinces ? (
+            <>
+              <ChevronUp className="h-3.5 w-3.5" />
+              <span>Mostrar menos provincias</span>
+            </>
+          ) : (
+            <>
+              <ChevronDown className="h-3.5 w-3.5" />
+              <span>Ver todas las provincias (+{hiddenCount})</span>
+            </>
+          )}
+        </button>
       </section>
 
       {/* Jornada preferida (selección única) */}

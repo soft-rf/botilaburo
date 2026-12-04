@@ -25,6 +25,7 @@ import {
   hasCustomPreferences,
   loadPreferences,
 } from "@/lib/preferences";
+import { sortJobsByPreferences } from "@/lib/preferenceMatcher";
 import PreferencesSheet from "@/components/PreferencesSheet";
 
 const APP_PIN = process.env.NEXT_PUBLIC_APP_PIN || "1234";
@@ -263,6 +264,9 @@ export default function Home() {
       (selectedSource === "ats" ? ATS_SOURCES.includes(srcLower) : srcLower === selectedSource.toLowerCase());
     return matchesTab && matchesSource && matchesSearch(job);
   });
+
+  // Ordenamiento inmediato (0ms) según preferencias de zona y jornada (prioriza arriba, nunca oculta)
+  const orderedJobs = sortJobsByPreferences(filteredJobs, preferences);
 
   const isHistoryTab = activeTab === "applied" || activeTab === "discarded";
   const allFilteredSelected =
@@ -601,7 +605,7 @@ export default function Home() {
             )}
           </div>
         ) : (
-          filteredJobs.map((job) => {
+          orderedJobs.map(({ job }) => {
             const isSelected = selectedIds.includes(job.id);
             return (
             <article
